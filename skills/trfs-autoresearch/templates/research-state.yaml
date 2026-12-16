@@ -1,0 +1,97 @@
+# Research State — trfs-autoresearch
+# Copy to the project root at intake. The agent updates it after every experiment and reflection.
+# The agent re-reads `budget` on every loop tick, so the user can edit it to extend or stop the run.
+
+project:
+  title: ""
+  question: ""                    # e.g. "Improve patient-level classification of tumor vs healthy tissue from TRFS"
+  status: active                  # active | paused | concluded
+  started: ""                     # ISO date
+  research_branch: ""             # git branch the agent works on
+  tissue_and_task: ""             # e.g. "oral cavity margins, 3 classes"
+
+acquisition:                      # facts from intake; never changed by the agent
+  modality: ""                    # pulse sampling | TCSPC | gated
+  bin_width_ns: null
+  n_timepoints: null
+  spectral_channels: []           # e.g. ["390/40", "470/28", "542/50"]
+  irf_source: ""                  # per measurement | per session | global
+  notes: ""
+
+data:
+  loader: ""                      # e.g. "src/data.py::load_trfs" (import, never rewrite)
+  group_key: ""                   # patient_id | specimen_id
+  label_level: ""                 # point | patient | specimen
+  classes: []
+  n_patients_dev: null
+  n_measurements_dev: null
+
+evaluation:
+  metric: ""                      # e.g. "patient-level balanced accuracy"
+  direction: higher               # higher | lower
+  cv: ""                          # e.g. "StratifiedGroupKFold(n_splits=5), seeds [0,1,2]"
+  harness: "src/eval.py"          # shared grouped-CV harness used by every experiment
+  baseline_value: null
+  baseline_fold_sd: null
+  baseline_reproduced: false      # set true when H0 matches baseline within fold SD
+  test_set_location: ""           # FIREWALLED: never read during the loop
+  test_set_touched: false         # must stay false; if ever true, stop and report
+
+budget:
+  max_experiments: 30
+  max_wall_hours: 12
+  loop_interval: "20m"
+  started_at: ""                  # ISO datetime when the loop started
+  compute: ""                     # e.g. "CPU only" | "1x GPU"
+
+literature:
+  key_papers: []
+  # - id: "author2024trfs"
+  #   title: ""
+  #   year: 2024
+  #   relevance: ""
+  open_problems: []
+
+hypotheses:
+  # - id: A1
+  #   statement: "Per-session IRF improves the metric because IRF drift shifts apparent lifetimes"
+  #   bank_ref: A1                # from references/trfs-hypothesis-bank.md, or null
+  #   status: pending             # pending | active | supported | refuted | inconclusive
+  #   parent: null
+  #   priority: high
+
+experiments:
+  total_runs: 0
+  best_value: null
+  best_run: null
+  trajectory: []
+  # - run_id: "run_001"
+  #   hypothesis: "A1"
+  #   metric_mean: null
+  #   metric_fold_sd: null
+  #   delta_vs_best_ci95: [null, null]   # patient-bootstrap CI of the paired difference
+  #   paired_test_p: null
+  #   label: confirmatory          # confirmatory | exploratory
+  #   wall_time_min: null
+  #   change_summary: ""
+  #   timestamp: ""
+
+confounds:
+  # - variable: "acquisition_session"
+  #   predicts_label_score: null   # same metric as the model, grouped CV
+  #   status: open                 # open | mitigated | ruled_out
+
+proposed_acquisition_changes: []  # proposal only; never claim results
+
+outer_loop:
+  cycle: 0
+  last_direction: null            # deepen | broaden | pivot | conclude
+  last_reflection: ""
+
+workspace:
+  findings: "findings.md"
+  log: "research-log.md"
+  literature_dir: "literature/"
+  experiments_dir: "experiments/"
+  to_human_dir: "to_human/"
+  paper_dir: "paper/"
